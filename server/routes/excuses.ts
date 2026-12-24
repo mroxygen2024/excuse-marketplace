@@ -11,6 +11,10 @@ import { limiter, type Guards } from '../middleware.js';
 const listQuery = z.object({
   sort: z.enum(['trending', 'top', 'latest']).default('trending'),
   category: z.enum(categoryKeys).optional(),
+  period: z.enum(['today', 'week']).optional(),
+  saved: z.literal('1').optional(),
+  // eslint-disable-next-line no-control-regex
+  q: z.string().trim().max(80).refine((s) => !/[\u0000-\u001f]/.test(s), 'Invalid characters').optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
 const PAGE = 24;
@@ -34,9 +38,13 @@ export function excuseRoutes(deps: { db: PrismaClient; config: Config; guards: G
 
   r.get('/', identify, async (req, res) => {
     const q = listQuery.parse(req.query);
+    if (q.saved && !req.user) throw new HttpError(401, 'UNAUTHENTICATED', 'Please sign in');
     const rows = await queryExcuses(db, {
       sort: q.sort,
       category: q.category,
+      search: q.q,
+      days: q.period && { today: 1, week: 7 }[q.period],
+      savedOnly: Boolean(q.saved),
       viewerId: req.user?.id,
       limit: PAGE + 1,
       offset: (q.page - 1) * PAGE,
@@ -72,6 +80,24 @@ export function excuseRoutes(deps: { db: PrismaClient; config: Config; guards: G
     const excuseId = param(req);
     await db.vote.deleteMany({ where: { userId: req.user!.id, excuseId } });
     await cache.invalidate();
+    ok(res, await find(excuseId, req.user!.id));
+  });
+
+  // Bookmarks are private, so the shared leaderboard cache is unaffected.
+  r.put('/:id/save', voteLimit, identify, requireUser, csrf, async (req, res) => {
+    const excuseId = param(req);
+    try {
+      await db.bookmark.createMany({ data: [{ userId: req.user!.id, excuseId }], skipDuplicates: true });
+    } catch (err) {
+      if (isPrismaCode(err, 'P2003')) throw new HttpError(404, 'NOT_FOUND', 'Excuse not found');
+      throw err;
+    }
+    ok(res, await find(excuseId, req.user!.id));
+  });
+
+  r.delete('/:id/save', voteLimit, identify, requireUser, csrf, async (req, res) => {
+    const excuseId = param(req);
+    await db.bookmark.deleteMany({ where: { userId: req.user!.id, excuseId } });
     ok(res, await find(excuseId, req.user!.id));
   });
 

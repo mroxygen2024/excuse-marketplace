@@ -13,11 +13,12 @@ enum Role {
 }
 
 enum Category {
-  MISSING_CLASS
-  LATE_ASSIGNMENT
-  MISSED_MEETING
-  CODING_DISASTER
-  LATE_ARRIVAL
+  LATE_TO_CLASS
+  ASSIGNMENTS
+  EXAMS
+  GROUP_WORK
+  CODING
+  MEETINGS
   GENERAL
 }
 
@@ -37,6 +38,7 @@ model User {
   excuses       Excuse[]
   votes         Vote[]
   reports       Report[]
+  bookmarks     Bookmark[]
   sessions      RefreshSession[]
 }
 
@@ -51,6 +53,7 @@ model Excuse {
   updatedAt   DateTime @updatedAt
   votes       Vote[]
   reports     Report[]
+  bookmarks   Bookmark[]
 
   @@index([createdAt])
   @@index([category, createdAt])
@@ -58,6 +61,18 @@ model Excuse {
 }
 
 model Vote {
+  id        String   @id @default(uuid())
+  userId    String
+  excuseId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  excuse    Excuse   @relation(fields: [excuseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, excuseId])
+  @@index([excuseId])
+}
+
+model Bookmark {
   id        String   @id @default(uuid())
   userId    String
   excuseId  String

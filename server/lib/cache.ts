@@ -13,7 +13,8 @@ export function createLeaderboardCache(redis: Redis, log: (msg: string) => void)
     async read<T>(load: () => Promise<T>): Promise<{ status: CacheStatus; value: T }> {
       let key: string;
       try {
-        key = `em:leaderboard:${(await redis.get(VERSION_KEY)) ?? '0'}`;
+        // Bump v2 whenever the cached shape changes, so old entries are never read.
+        key = `em:leaderboard:v2:${(await redis.get(VERSION_KEY)) ?? '0'}`;
         const hit = await redis.get(key);
         if (hit) {
           log('cache HIT leaderboard');

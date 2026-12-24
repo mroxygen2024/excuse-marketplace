@@ -80,5 +80,5 @@ export async function setup() {
 export const sample = {
   title: 'The dog ate my repository',
   description: 'He is a very good boy but he has strong opinions about version control.',
-  category: 'CODING_DISASTER',
+  category: 'CODING',
 };

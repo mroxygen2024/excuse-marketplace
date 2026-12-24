@@ -21,12 +21,41 @@ describe('excuses', () => {
     const list = await request(t.app).get('/api/excuses?sort=latest').expect(200);
     expect(list.body.data.items).toHaveLength(1);
     expect(Object.keys(list.body.data.items[0]).sort()).toEqual(
-      ['category', 'createdAt', 'description', 'id', 'title', 'voted', 'votes'],
+      ['category', 'createdAt', 'description', 'id', 'saved', 'title', 'voted', 'votes'],
     );
     await request(t.app).get(`/api/excuses/${id}`).expect(200);
     for (const sort of ['trending', 'top']) await request(t.app).get(`/api/excuses?sort=${sort}`).expect(200);
     const other = await request(t.app).get('/api/excuses?category=GENERAL').expect(200);
     expect(other.body.data.items).toHaveLength(0);
+  });
+
+  it('searches text literally and filters by period', async () => {
+    const { id } = await createExcuse();
+    const titles = async (qs: string) =>
+      (await request(t.app).get(`/api/excuses?${qs}`).expect(200)).body.data.items.map((e: { title: string }) => e.title);
+    expect(await titles('q=ATE%20MY')).toEqual([sample.title]);
+    expect(await titles('q=version%20control')).toEqual([sample.title]);
+    expect(await titles('q=%25')).toEqual([]);
+    expect(await titles("q=' OR 1=1 --")).toEqual([]);
+    await request(t.app).get('/api/excuses?q=%00').expect(400);
+    await t.db.excuse.update({ where: { id }, data: { createdAt: new Date(Date.now() - 3 * 86_400_000) } });
+    expect(await titles('sort=top&period=week')).toHaveLength(1);
+    expect(await titles('sort=top&period=today')).toHaveLength(0);
+  });
+
+  it('keeps saved excuses private to each user', async () => {
+    const { id } = await createExcuse();
+    const a = await t.signIn('a');
+    const b = await t.signIn('b');
+    await request(t.app).get('/api/excuses?saved=1').expect(401);
+    await request(t.app).put(`/api/excuses/${id}/save`).set('Origin', ORIGIN).expect(401);
+    await a.agent.put(`/api/excuses/${id}/save`).set('Origin', ORIGIN).expect(403);
+    await a.send('put', `/api/excuses/${id}/save`).expect(200);
+    expect((await a.send('put', `/api/excuses/${id}/save`).expect(200)).body.data.saved).toBe(true);
+    expect(await t.db.bookmark.count()).toBe(1);
+    expect((await a.agent.get('/api/excuses?saved=1')).body.data.items).toHaveLength(1);
+    expect((await b.agent.get('/api/excuses?saved=1')).body.data.items).toHaveLength(0);
+    expect((await a.send('delete', `/api/excuses/${id}/save`).expect(200)).body.data.saved).toBe(false);
   });
 
   it('rejects unauthenticated submission', async () => {

@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
 export const CATEGORIES = {
-  MISSING_CLASS: 'Missing Class',
-  LATE_ASSIGNMENT: 'Late Assignment',
-  MISSED_MEETING: 'Missed Meeting',
-  CODING_DISASTER: 'Coding Disaster',
-  LATE_ARRIVAL: 'Late Arrival',
-  GENERAL: 'General Excuses',
+  LATE_TO_CLASS: 'Late to Class',
+  ASSIGNMENTS: 'Assignments',
+  EXAMS: 'Exams',
+  GROUP_WORK: 'Group Work',
+  CODING: 'Coding',
+  MEETINGS: 'Meetings',
+  GENERAL: 'General',
 } as const;
 export type CategoryKey = keyof typeof CATEGORIES;
 export const categoryKeys = Object.keys(CATEGORIES) as [CategoryKey, ...CategoryKey[]];
