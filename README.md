@@ -2,6 +2,8 @@
 
 **Bad excuses. Great creativity.** A community board where students and developers anonymously share funny excuses and vote for the best. Entertainment only.
 
+Visitors can browse, search and filter ticket-style excuse cards by category or time, and copy them. Signed-in users can post, vote, report and save excuses. Admins get moderation tools and an "Under the Hood" panel that shows the real path of a cached request. All illustrations are original SVG in `web/src/art.tsx`; motion uses GSAP and CSS and respects `prefers-reduced-motion`.
+
 ## Architecture
 
 One package, one deployable process. In production Express serves both the API and the built frontend from the same origin.
@@ -16,10 +18,10 @@ Browser (React) ──/api──> Express ──> PostgreSQL (Prisma)
 | `web/` | React, Vite and Tailwind frontend |
 | `server/` | Express API: `routes/`, `middleware.ts`, `lib/` |
 | `shared.ts` | Zod rules used by both frontend and backend |
-| `prisma/` | Schema, migration, seed |
+| `prisma/` | Schema, migrations, seed (safe to re-run) |
 | `tests/` | Vitest and Supertest suites |
 
-**Stack:** React, TypeScript, Vite, Tailwind CSS, Lucide, Express 5, Prisma 6, PostgreSQL, Redis, `openid-client`, `jose`, Zod, Vitest.
+**Stack:** React, TypeScript, Vite, Tailwind CSS, GSAP, Lucide, Express 5, Prisma 6, PostgreSQL, Redis, `openid-client`, `jose`, Zod, Vitest.
 
 ## Setup
 
