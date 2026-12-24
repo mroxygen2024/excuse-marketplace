@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  MISSING_CLASS
+  LATE_ASSIGNMENT
+  MISSED_MEETING
+  CODING_DISASTER
+  LATE_ARRIVAL
+  GENERAL
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+}
+
+model User {
+  id            String           @id @default(uuid())
+  googleSubject String           @unique
+  email         String
+  displayName   String
+  avatarUrl     String?
+  role          Role             @default(USER)
+  createdAt     DateTime         @default(now())
+  excuses       Excuse[]
+  votes         Vote[]
+  reports       Report[]
+  sessions      RefreshSession[]
+}
+
+model Excuse {
+  id          String   @id @default(uuid())
+  title       String   @db.VarChar(80)
+  description String   @db.VarChar(300)
+  category    Category
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  votes       Vote[]
+  reports     Report[]
+
+  @@index([createdAt])
+  @@index([category, createdAt])
+  @@index([authorId])
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  userId    String
+  excuseId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  excuse    Excuse   @relation(fields: [excuseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, excuseId])
+  @@index([excuseId])
+}
+
+model Report {
+  id        String       @id @default(uuid())
+  userId    String
+  excuseId  String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  excuse    Excuse       @relation(fields: [excuseId], references: [id], onDelete: Cascade)
+  reason    String       @db.VarChar(200)
+  status    ReportStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, excuseId])
+  @@index([status, createdAt])
+  @@index([excuseId])
+}
+
+model RefreshSession {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  familyId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @unique
+  replacedBy   RefreshSession?  @relation("Rotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces     RefreshSession?  @relation("Rotation")
+  createdAt    DateTime  @default(now())
+
+  @@index([familyId])
+  @@index([userId])
+}
