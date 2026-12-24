@@ -11,7 +11,9 @@ const oidc = googleProvider(config);
 if (!oidc) console.warn('Google OAuth is not configured; browsing works, sign-in returns 503.');
 
 // Compiled to dist/server/index.js, so the built frontend is in dist/web.
-const staticDir = fileURLToPath(new URL('../web', import.meta.url));
+// Run from source, ../web would be the unbuilt frontend, which must not be served.
+const compiled = import.meta.url.endsWith('.js');
+const staticDir = compiled ? fileURLToPath(new URL('../web', import.meta.url)) : undefined;
 const server = createApp({ config, db, redis, oidc, staticDir }).listen(config.port, () =>
   console.log(`API listening on :${config.port}`),
 );

@@ -15,6 +15,11 @@ async function createExcuse() {
   return { author, id: res.body.data.id as string };
 }
 
+it('redirects the bare API address to the site', async () => {
+  const res = await request(t.app).get('/').expect(302);
+  expect(res.headers.location).toBe(ORIGIN);
+});
+
 describe('excuses', () => {
   it('lets the public read excuses without exposing authors', async () => {
     const { id } = await createExcuse();

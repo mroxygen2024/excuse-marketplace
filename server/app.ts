@@ -91,6 +91,9 @@ export function createApp({ config, db, redis, oidc, log = console.log, staticDi
   if (staticDir && existsSync(staticDir)) {
     app.use(express.static(staticDir, { index: false }));
     app.get('/{*path}', (_req, res) => res.sendFile(resolve(staticDir, 'index.html')));
+  } else {
+    // API only: send anyone who opens this address to the site.
+    app.get('/', (_req, res) => res.redirect(config.origins[0]!));
   }
 
   // Safe errors only: no stack traces, SQL, or configuration in responses.
