@@ -8,6 +8,7 @@ export interface Excuse {
   createdAt: string;
   votes: number;
   voted: boolean;
+  saved: boolean;
 }
 export interface User { id: string; role: 'USER' | 'ADMIN'; displayName: string }
 export interface Me { user: User | null; accessExpiresAt: number | null; canRefresh: boolean; authConfigured: boolean }
