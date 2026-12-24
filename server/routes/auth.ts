@@ -75,6 +75,7 @@ export function authRoutes({ db, config, sessions, cookies, guards, oidc, log }:
     ok(res, {
       user: u ? { id: u.id, role: u.role, displayName: u.displayName, avatarUrl: u.avatarUrl } : null,
       accessExpiresAt: u?.accessExpiresAt ?? null,
+      authConfigured: oidc !== null,
       // Tells the client whether a refresh is worth attempting.
       canRefresh: !u && Boolean(cookies.read(req, 'session')),
     });

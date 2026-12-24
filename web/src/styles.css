@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --color-paper: #faf8f4;
+  --color-ink: #1d1a26;
+  --color-muted: #5c5769;
+  --color-line: #e5e0d8;
+  --color-brand: #5b2ee0;
+  --color-brand-dark: #4520b5;
+  --color-brand-soft: #efe9ff;
+  --color-pop: #ff7a30;
+}
+
+@layer base {
+body { @apply bg-paper text-ink font-sans antialiased; }
+h1, h2, h3 { @apply font-display tracking-tight; }
+}
+:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+
+@utility btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+@layer components {
+.btn-primary { @apply btn bg-brand hover:bg-brand-dark text-white; }
+.btn-quiet { @apply btn border-line hover:border-ink border bg-white; }
+.card { @apply border-line rounded-2xl border bg-white shadow-[0_2px_0_var(--color-line)]; }
+.field { @apply border-line mt-1 w-full rounded-xl border bg-white px-3 py-2.5 text-base; }
+}
+dialog { @apply border-line text-ink m-auto w-[min(32rem,calc(100%-2rem))] rounded-3xl border bg-white p-6 shadow-2xl; }
+dialog::backdrop { background: rgb(29 26 38 / 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
