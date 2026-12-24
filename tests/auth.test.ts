@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ORIGIN, setup } from './helpers.js';
+import { createApp } from '../server/app.js';
+import { ORIGIN, config, fakeOidc, setup } from './helpers.js';
 
 let t: Awaited<ReturnType<typeof setup>>;
 beforeAll(async () => { t = await setup(); });
@@ -97,6 +98,23 @@ describe('refresh tokens', () => {
 });
 
 describe('rate limiting', () => {
+  it('counts visitors separately only when the proxy secret matches', async () => {
+    process.env.TEST_RATE_LIMIT = '1';
+    try {
+      const app = createApp({ config: { ...config, proxySecret: 'shared' }, db: t.db, redis: t.redis, oidc: fakeOidc, log: () => undefined });
+      const hit = async (ip: string, secret: string) =>
+        (await request(app).get('/api/auth/csrf').set('x-client-ip', ip).set('x-proxy-secret', secret)).status;
+      for (let i = 0; i < 60; i++) await hit('203.0.113.1', 'shared');
+      expect(await hit('203.0.113.1', 'shared')).toBe(429);
+      expect(await hit('203.0.113.2', 'shared')).toBe(401);
+      // A forged address with a wrong secret falls back to the connection address.
+      for (let i = 0; i < 60; i++) await hit(`198.51.100.${i}`, 'wrong');
+      expect(await hit('198.51.100.99', 'wrong')).toBe(429);
+    } finally {
+      delete process.env.TEST_RATE_LIMIT;
+    }
+  });
+
   it('limits auth endpoints', async () => {
     process.env.TEST_RATE_LIMIT = '1';
     try {

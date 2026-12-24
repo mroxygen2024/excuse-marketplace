@@ -1,6 +1,7 @@
+import { timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import type { PrismaClient, Role } from '@prisma/client';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import type { Config } from './config.js';
 import type { Cookies } from './lib/cookies.js';
 import { HttpError } from './lib/http.js';
@@ -100,10 +101,20 @@ export function createGuards(db: PrismaClient, sessions: Sessions, cookies: Cook
 }
 export type Guards = ReturnType<typeof createGuards>;
 
+/** Behind Vercel every request arrives from Vercel's address, so our middleware passes on the visitor's. */
+function clientIp(req: Request, config: Config) {
+  const forwarded = req.get('x-client-ip');
+  const secret = Buffer.from(req.get('x-proxy-secret') ?? '');
+  const expected = Buffer.from(config.proxySecret);
+  const trusted = expected.length > 0 && secret.length === expected.length && timingSafeEqual(secret, expected);
+  return ipKeyGenerator((trusted && forwarded) || req.ip || '');
+}
+
 export function limiter(config: Config, limit: number, windowMs = 60_000) {
   return rateLimit({
     windowMs,
     limit,
+    keyGenerator: (req) => clientIp(req, config),
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     skip: () => config.env === 'test' && !process.env.TEST_RATE_LIMIT,

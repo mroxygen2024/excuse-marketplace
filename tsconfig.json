@@ -4,5 +4,5 @@
     "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true,
     "types": ["node"], "noEmit": true
   },
-  "include": ["server", "tests", "prisma/seed.ts", "shared.ts", "vitest.config.ts"]
+  "include": ["server", "tests", "prisma/seed.ts", "shared.ts", "middleware.ts", "vitest.config.ts"]
 }

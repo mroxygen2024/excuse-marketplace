@@ -6,7 +6,7 @@ import { loadConfig } from '../server/config.js';
 import { createDb, createRedis } from '../server/lib/clients.js';
 import type { Identity, OidcProvider } from '../server/lib/oidc.js';
 
-if (existsSync('.env')) process.loadEnvFile('.env');
+if (existsSync('server/.env')) process.loadEnvFile('server/.env');
 
 export const ORIGIN = 'http://localhost:5173';
 const databaseUrl = process.env.TEST_DATABASE_URL;

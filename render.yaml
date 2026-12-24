@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: excuse-market-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm build:api
+    startCommand: pnpm db:migrate && pnpm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: '24' }
+      - { key: TRUST_PROXY, value: '1' }
+      - { key: ACCESS_TOKEN_SECRET, generateValue: true }
+      - { key: CSRF_SECRET, generateValue: true }
+      - { key: PROXY_SECRET, generateValue: true }
+      # Entered in the Render dashboard; never committed.
+      - { key: APP_ORIGIN, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: ADMIN_EMAILS, sync: false }
+      - key: DATABASE_URL
+        fromDatabase: { name: excuse-market-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: excuse-market-cache, property: connectionString }
+  - type: keyvalue
+    name: excuse-market-cache
+    plan: free
+    ipAllowList: []
+databases:
+  - name: excuse-market-db
+    plan: free
