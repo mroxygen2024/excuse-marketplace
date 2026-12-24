@@ -1,8 +1,33 @@
-node_modules/
-dist/
-.data/
+# Secrets: every .env file, in any folder. Only the placeholder examples are committed.
 .env
 .env.*
+*.env
 !.env.example
-*.log
+*.pem
+*.key
+client_secret*.json
+
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+.vercel/
+
+# Local database and its password
+.data/
+
+# Tests, logs and caches
 coverage/
+*.log
+.eslintcache
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Personal Claude Code settings
+.claude/settings.local.json
