@@ -1,4 +1,4 @@
-import { Flame, Ghost, LogIn, LogOut, Menu, Plus, ShieldCheck, X } from 'lucide-react';
+import { Coffee, Flame, Ghost, LogIn, LogOut, Menu, Plus, ShieldCheck, X } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { CATEGORIES, categoryKeys, type CategoryKey } from '../../shared';
 import { Hero } from './Hero';
@@ -294,7 +294,13 @@ export function App() {
       </main>
 
       <footer className="border-ink mt-6 border-t-[3px]">
-        <div className="wrap flex flex-wrap justify-between gap-2 py-7"><strong>Bad excuses. Great creativity.</strong><span>Entertainment only. Please do your homework.</span></div>
+        <div className="wrap flex flex-wrap items-center justify-between gap-4 py-7">
+          <strong>Bad excuses. Great creativity.</strong>
+          <a className="pill" href="https://buymeacoffee.com/fuadsano" target="_blank" rel="noopener noreferrer">
+            <Coffee size={19} aria-hidden />Buy me a coffee
+          </a>
+          <span>Entertainment only. Please do your homework.</span>
+        </div>
       </footer>
 
       {composing && <SubmitDialog onClose={() => setComposing(false)} onCreated={created} />}
